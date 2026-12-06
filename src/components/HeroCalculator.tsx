@@ -8,6 +8,7 @@ interface HeroCalculatorProps {
   dailyRate: LoanRateOption;
   calculation: LoanCalculation;
   currentUser: UserAccount | null;
+  limitWarning?: string | null;
   onAmountChange: (value: number) => void;
   onTermChange: (value: number) => void;
   onRateChange: (rate: LoanRateOption) => void;
@@ -39,6 +40,7 @@ export function HeroCalculator({
   dailyRate,
   calculation,
   currentUser,
+  limitWarning,
   onAmountChange,
   onTermChange,
   onRateChange,
@@ -95,22 +97,39 @@ export function HeroCalculator({
             <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 max-w-md">
               {currentUser ? (
                 <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs text-slate-500">Активний профіль</div>
-                    <div className="font-display text-sm font-bold text-[#0F172A] mt-0.5">
+                  <div className="min-w-0">
+                    <div className="text-xs text-slate-500">
+                      {currentUser.role === 'admin' ? 'Режим адміністратора' : 'Активний профіль'}
+                    </div>
+                    <div className="font-display text-sm font-bold text-[#0F172A] mt-0.5 truncate">
                       {currentUser.fullName}
                     </div>
                     <div className="text-xs text-[#00A36C] mt-0.5 tabular-nums">
-                      У вашій історії позик: {currentUser.loans.length}
+                      {currentUser.role === 'admin'
+                        ? 'Керування профілями та позиками'
+                        : `Позик: ${currentUser.loans.length} · Ліміт: ${formatCurrency(currentUser.creditLimit)}`}
                     </div>
+                    {currentUser.accountStatus === 'blocked' && (
+                      <div className="text-xs font-semibold text-red-600 mt-1">
+                        Профіль заблоковано адміністратором
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={onOpenAccount}
-                    className="px-3.5 py-2 min-h-[40px] bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-slate-200 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Моя історія
-                  </button>
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <a
+                      href="/profiles.html"
+                      className="px-3.5 py-2 min-h-[38px] bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap inline-flex items-center justify-center"
+                    >
+                      {currentUser.role === 'admin' ? 'Адмін-панель' : 'Профілі'}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={onOpenAccount}
+                      className="px-3.5 py-1.5 min-h-[32px] bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-slate-200 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      Швидкий огляд
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div>
@@ -136,6 +155,12 @@ export function HeroCalculator({
                     >
                       Увійти в акаунт
                     </button>
+                    <a
+                      href="/profiles.html?tab=admin"
+                      className="px-3 py-2 min-h-[38px] text-xs font-semibold text-slate-600 hover:text-[#0F172A] inline-flex items-center whitespace-nowrap underline underline-offset-4"
+                    >
+                      Адмін-вхід
+                    </a>
                   </div>
                 </div>
               )}
@@ -325,13 +350,29 @@ export function HeroCalculator({
                 </div>
               </div>
 
+              {limitWarning && (
+                <p className="text-xs font-semibold text-amber-700 mb-3 text-center">
+                  {limitWarning} — суму буде скориговано до ліміту.
+                </p>
+              )}
+
+              {currentUser?.accountStatus === 'blocked' && (
+                <p className="text-xs font-semibold text-red-600 mb-3 text-center">
+                  Оформлення нових позик тимчасово обмежено адміністратором.
+                </p>
+              )}
+
               {/* Primary CTA Button */}
               <button
                 type="button"
                 onClick={onApply}
                 className="w-full min-h-[48px] px-6 py-3 bg-[#00B67A] hover:bg-[#009B68] active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00B67A]"
               >
-                <span>Отримати позику</span>
+                <span>
+                  {currentUser?.accountStatus === 'blocked'
+                    ? 'Переглянути статус профілю'
+                    : 'Отримати позику'}
+                </span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 

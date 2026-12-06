@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AccountModal, AuthModalMode } from './components/AccountModal';
 import { ApplicationModal } from './components/ApplicationModal';
 import { FaqAccordion } from './components/FaqAccordion';
@@ -8,11 +8,12 @@ import { HeroCalculator } from './components/HeroCalculator';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { InfoModal, InfoModalType } from './components/InfoModal';
 import { LoanRateOption, SimulatedLoan, UserAccount } from './types/loan';
-import { calculateLoan, normalizePhoneDigits } from './utils/loanMath';
+import { calculateLoan, formatCurrency, normalizePhoneDigits } from './utils/loanMath';
 import {
   createNewUser,
   findDuplicateUser,
   findUserByCredentials,
+  findUserByIdentifier,
   loadActiveUserId,
   loadUsers,
   saveActiveUserId,
@@ -31,6 +32,15 @@ export default function App() {
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
   const [infoModalType, setInfoModalType] = useState<InfoModalType>(null);
+
+  useEffect(() => {
+    const onStorage = () => {
+      setUsers(loadUsers());
+      setActiveUserId(loadActiveUserId());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const currentUser = useMemo(
     () => users.find((u) => u.id === activeUserId) ?? null,
@@ -58,6 +68,10 @@ export default function App() {
   };
 
   const handleLogin = (identifier: string, password: string): string | null => {
+    const candidate = findUserByIdentifier(users, identifier);
+    if (candidate?.role === 'admin') {
+      return 'Для входу адміністратора скористайтеся посиланням «Вхід адміністратора» нижче';
+    }
     const found = findUserByCredentials(users, identifier, password);
     if (!found) {
       return 'Невірний email/телефон або пароль';
@@ -159,13 +173,28 @@ export default function App() {
     }
   };
 
+  const handleApplyLoan = () => {
+    if (currentUser && currentUser.accountStatus === 'blocked') {
+      setIsAccountOpen(true);
+      return;
+    }
+    if (currentUser && amount > currentUser.creditLimit) {
+      setAmount(Math.max(1000, currentUser.creditLimit));
+    }
+    setIsApplicationOpen(true);
+  };
+
+  const limitWarning =
+    currentUser && currentUser.role !== 'admin' && amount > currentUser.creditLimit
+      ? `Перевищено персональний ліміт (${formatCurrency(currentUser.creditLimit)})`
+      : null;
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <Header
         currentUser={currentUser}
         onOpenLogin={() => openAuthModal('login')}
         onOpenRegister={() => openAuthModal('register')}
-        onOpenAccount={() => openAuthModal('login')}
         onOpenRates={() => setInfoModalType('rates')}
       />
 
@@ -176,10 +205,11 @@ export default function App() {
           dailyRate={dailyRate}
           calculation={calculation}
           currentUser={currentUser}
+          limitWarning={limitWarning}
           onAmountChange={setAmount}
           onTermChange={setTermDays}
           onRateChange={setDailyRate}
-          onApply={() => setIsApplicationOpen(true)}
+          onApply={handleApplyLoan}
           onOpenLogin={() => openAuthModal('login')}
           onOpenRegister={() => openAuthModal('register')}
           onOpenAccount={() => openAuthModal('login')}

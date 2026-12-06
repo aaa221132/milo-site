@@ -1,5 +1,11 @@
 export type LoanRateOption = 0.1 | 1 | 1.5 | 2;
 
+export type LoanStatus = 'active' | 'repaid' | 'admin_closed';
+
+export type UserRole = 'user' | 'admin';
+
+export type UserAccountStatus = 'active' | 'restricted' | 'blocked';
+
 export interface LoanCalculation {
   amount: number;
   termDays: number;
@@ -34,15 +40,23 @@ export interface SimulatedLoan {
   createdAt: string;
   returnDateFormatted: string;
   cardLast4: string;
-  status: 'active' | 'repaid';
+  status: LoanStatus;
+  closedReason?: string;
+  closedAt?: string;
+  closedBy?: string;
 }
 
 export interface UserAccount {
   id: string;
+  role: UserRole;
+  accountStatus: UserAccountStatus;
   fullName: string;
   phone: string;
   email: string;
   password: string;
+  passwordHash?: string;
+  creditLimit: number;
+  adminNote?: string;
   createdAt: string;
   loans: SimulatedLoan[];
 }
