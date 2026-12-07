@@ -117,7 +117,7 @@ export function HeroCalculator({
                   </div>
                   <div className="flex flex-col gap-1.5 shrink-0">
                     <a
-                      href="/profiles.html"
+                      href="./profiles.html"
                       className="px-3.5 py-2 min-h-[38px] bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap inline-flex items-center justify-center"
                     >
                       {currentUser.role === 'admin' ? 'Адмін-панель' : 'Профілі'}
@@ -156,7 +156,7 @@ export function HeroCalculator({
                       Увійти в акаунт
                     </button>
                     <a
-                      href="/profiles.html?tab=admin"
+                      href="./profiles.html?tab=admin"
                       className="px-3 py-2 min-h-[38px] text-xs font-semibold text-slate-600 hover:text-[#0F172A] inline-flex items-center whitespace-nowrap underline underline-offset-4"
                     >
                       Адмін-вхід

@@ -19,7 +19,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
             <a
-              href="/profiles.html"
+              href="./profiles.html"
               className="hover:text-white transition-colors"
             >
               Профілі та кабінет

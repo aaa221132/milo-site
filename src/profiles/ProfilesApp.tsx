@@ -573,7 +573,7 @@ export function ProfilesApp() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           <div className="flex items-center gap-3 min-w-0">
             <a
-              href="/"
+              href="./index.html"
               className="font-display text-2xl font-extrabold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0"
             >
               milo.
@@ -598,7 +598,7 @@ export function ProfilesApp() {
               </span>
             )}
             <a
-              href="/"
+              href="./index.html"
               className="px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold text-[#0F172A] bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1395,7 +1395,7 @@ export function ProfilesApp() {
 
               <div className="pt-2 border-t border-slate-200">
                 <a
-                  href="/"
+                  href="./index.html"
                   className="w-full px-4 py-2.5 min-h-[42px] bg-[#00B67A] hover:bg-[#009B68] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors flex items-center justify-center"
                 >
                   Оформити нову позику

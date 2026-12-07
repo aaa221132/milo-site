@@ -292,14 +292,14 @@ export function AccountModal({
                   </div>
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                     <a
-                      href="/profiles.html"
+                      href="./profiles.html"
                       className="font-semibold text-[#0F172A] hover:text-[#00A36C] inline-flex items-center gap-1"
                     >
                       <span>Сторінка профілів</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                     <a
-                      href="/profiles.html?tab=admin"
+                      href="./profiles.html?tab=admin"
                       className="font-semibold text-[#00A36C] hover:underline inline-flex items-center gap-1"
                     >
                       <Shield className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export function AccountModal({
               </div>
               <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
                 <a
-                  href="/profiles.html"
+                  href="./profiles.html"
                   className="px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-[#0F172A] hover:bg-slate-800 rounded-lg transition-colors inline-flex items-center gap-1.5"
                 >
                   <span>Повний профіль</span>

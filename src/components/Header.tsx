@@ -54,7 +54,7 @@ export function Header({
             Часті питання
           </a>
           <a
-            href="/profiles.html"
+            href="./profiles.html"
             className="text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 py-1"
           >
             Профілі
@@ -65,7 +65,7 @@ export function Header({
         <div className="flex items-center gap-2.5 shrink-0">
           {currentUser ? (
             <a
-              href="/profiles.html"
+              href="./profiles.html"
               className="px-4 py-2 min-h-[38px] text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00B67A]"
             >
               {currentUser.role === 'admin' ? (
@@ -141,7 +141,7 @@ export function Header({
             Часті питання
           </a>
           <a
-            href="/profiles.html"
+            href="./profiles.html"
             onClick={() => setMobileMenuOpen(false)}
             className="px-3 py-2.5 min-h-[44px] flex items-center text-sm font-medium text-slate-700 hover:text-[#0F172A] hover:bg-slate-50 rounded-lg transition-colors"
           >

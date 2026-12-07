@@ -15,7 +15,35 @@
   </head>
   <body class="bg-white text-[#0F172A] antialiased selection:bg-[#00B67A]/15 selection:text-[#0F172A]">
     <div id="root"></div>
+    <div
+      id="vite-fallback"
+      hidden
+      style="max-width:560px;margin:64px auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.55"
+    >
+      <h1 style="margin:0 0 10px;font-size:20px;font-weight:700">milo. — Потрібна збірка Vite</h1>
+      <p style="margin:0 0 12px;font-size:14px;color:#475569">
+        Схоже, ви відкрили вихідний код напряму через статичний сервер (наприклад, Live Server), без компіляції TypeScript/React.
+      </p>
+      <p style="margin:0 0 8px;font-size:14px;font-weight:600">Як запустити правильно:</p>
+      <ol style="margin:0 0 12px;padding-left:20px;font-size:14px;color:#334155">
+        <li>У терміналі виконайте <code>npm install</code> та <code>npm run dev</code> (сервер розробки на порту 3000).</li>
+        <li>Або виконайте <code>npm run build</code> і завантажте на хостинг папку <code>dist/</code> (або відкрийте <code>dist/index.html</code>).</li>
+      </ol>
+    </div>
+    <noscript>
+      <div style="max-width:560px;margin:48px auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;font-family:system-ui,sans-serif">
+        Для роботи застосунку <strong>milo.</strong> увімкніть JavaScript у браузері.
+      </div>
+    </noscript>
+    <script>
+      window.setTimeout(function () {
+        var root = document.getElementById('root');
+        var fallback = document.getElementById('vite-fallback');
+        if (root && fallback && root.childElementCount === 0) {
+          fallback.hidden = false;
+        }
+      }, 1500);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
