@@ -1,16 +1,10 @@
-import {
-  LoanStatus,
-  SimulatedLoan,
-  UserAccount,
-  UserAccountStatus,
-} from '../types/loan';
-import { formatReturnDate, normalizePhoneDigits } from './loanMath';
+import { formatReturnDate, normalizePhoneDigits } from './loanMath.js';
 
 const USERS_STORAGE_KEY = 'milo_users_v1';
 const ACTIVE_USER_KEY = 'milo_active_user_id_v1';
 export const ADMIN_USER_ID = 'admin-milo-root';
 
-export function formatCurrentUkDate(): string {
+export function formatCurrentUkDate() {
   return new Intl.DateTimeFormat('uk-UA', {
     day: 'numeric',
     month: 'long',
@@ -18,11 +12,7 @@ export function formatCurrentUkDate(): string {
   }).format(new Date());
 }
 
-/**
- * Computes a salted SHA-256 hex digest using Web Crypto when available,
- * with a deterministic fallback for non-secure preview origins.
- */
-export async function hashSecret(secret: string, salt = 'milo-proto-v1'): Promise<string> {
+export async function hashSecret(secret, salt = 'milo-proto-v1') {
   const input = `${salt}:${secret}`;
   if (typeof window !== 'undefined' && window.crypto?.subtle) {
     try {
@@ -43,7 +33,7 @@ export async function hashSecret(secret: string, salt = 'milo-proto-v1'): Promis
   return `fnv-${(hash >>> 0).toString(16)}`;
 }
 
-export async function verifyUserSecret(user: UserAccount, candidate: string): Promise<boolean> {
+export async function verifyUserSecret(user, candidate) {
   if (user.passwordHash) {
     const candidateHash = await hashSecret(candidate);
     return candidateHash === user.passwordHash;
@@ -54,7 +44,7 @@ export async function verifyUserSecret(user: UserAccount, candidate: string): Pr
   return user.password === candidate;
 }
 
-function buildAdminAccount(): UserAccount {
+function buildAdminAccount() {
   return {
     id: ADMIN_USER_ID,
     role: 'admin',
@@ -71,7 +61,7 @@ function buildAdminAccount(): UserAccount {
   };
 }
 
-function buildDemoUsers(): UserAccount[] {
+function buildDemoUsers() {
   const d1 = formatReturnDate(14);
   const d2 = formatReturnDate(-18);
   const d3 = formatReturnDate(30);
@@ -176,20 +166,20 @@ function buildDemoUsers(): UserAccount[] {
   ];
 }
 
-function normalizeStoredUsers(rawUsers: unknown[]): UserAccount[] {
-  const normalized: UserAccount[] = rawUsers
-    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+function normalizeStoredUsers(rawUsers) {
+  const normalized = rawUsers
+    .filter((item) => Boolean(item && typeof item === 'object'))
     .map((item) => {
       const role = item.role === 'admin' ? 'admin' : 'user';
-      const accountStatus: UserAccountStatus =
+      const accountStatus =
         item.accountStatus === 'restricted' || item.accountStatus === 'blocked'
           ? item.accountStatus
           : 'active';
       const loansRaw = Array.isArray(item.loans) ? item.loans : [];
-      const loans: SimulatedLoan[] = loansRaw
-        .filter((l): l is Record<string, unknown> => Boolean(l && typeof l === 'object'))
+      const loans = loansRaw
+        .filter((l) => Boolean(l && typeof l === 'object'))
         .map((l) => {
-          const status: LoanStatus =
+          const status =
             l.status === 'repaid' || l.status === 'admin_closed' ? l.status : 'active';
           return {
             id: String(l.id ?? `loan-${Date.now()}`),
@@ -233,7 +223,7 @@ function normalizeStoredUsers(rawUsers: unknown[]): UserAccount[] {
   return normalized;
 }
 
-export function loadUsers(): UserAccount[] {
+export function loadUsers() {
   try {
     const raw = window.localStorage.getItem(USERS_STORAGE_KEY);
     if (!raw) {
@@ -253,7 +243,7 @@ export function loadUsers(): UserAccount[] {
   return buildDemoUsers();
 }
 
-export function saveUsers(users: UserAccount[]): void {
+export function saveUsers(users) {
   try {
     window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
   } catch {
@@ -261,14 +251,14 @@ export function saveUsers(users: UserAccount[]): void {
   }
 }
 
-export function resetDemoUsers(): UserAccount[] {
+export function resetDemoUsers() {
   const seeded = buildDemoUsers();
   saveUsers(seeded);
   saveActiveUserId(null);
   return seeded;
 }
 
-export function loadActiveUserId(): string | null {
+export function loadActiveUserId() {
   try {
     return window.localStorage.getItem(ACTIVE_USER_KEY);
   } catch {
@@ -276,7 +266,7 @@ export function loadActiveUserId(): string | null {
   }
 }
 
-export function saveActiveUserId(userId: string | null): void {
+export function saveActiveUserId(userId) {
   try {
     if (userId) {
       window.localStorage.setItem(ACTIVE_USER_KEY, userId);
@@ -288,8 +278,8 @@ export function saveActiveUserId(userId: string | null): void {
   }
 }
 
-export function findUserByIdentifier(users: UserAccount[], identifier: string): UserAccount | undefined {
-  const trimmed = identifier.trim().toLowerCase();
+export function findUserByIdentifier(users, identifier) {
+  const trimmed = String(identifier || '').trim().toLowerCase();
   const digits = normalizePhoneDigits(identifier);
 
   return users.find((u) => {
@@ -299,26 +289,14 @@ export function findUserByIdentifier(users: UserAccount[], identifier: string): 
   });
 }
 
-export function findUserByCredentials(
-  users: UserAccount[],
-  identifier: string,
-  password: string
-): UserAccount | undefined {
+export function findUserByCredentials(users, identifier, password) {
   const candidate = findUserByIdentifier(users, identifier);
-  if (!candidate) return undefined;
-  if (candidate.role === 'admin') {
-    return undefined;
-  }
+  if (!candidate || candidate.role === 'admin') return undefined;
   return candidate.password === password ? candidate : undefined;
 }
 
-export function findDuplicateUser(
-  users: UserAccount[],
-  email: string,
-  phone: string,
-  excludeUserId?: string
-): UserAccount | undefined {
-  const emailNorm = email.trim().toLowerCase();
+export function findDuplicateUser(users, email, phone, excludeUserId) {
+  const emailNorm = String(email || '').trim().toLowerCase();
   const phoneNorm = normalizePhoneDigits(phone);
   return users.find((u) => {
     if (excludeUserId && u.id === excludeUserId) return false;
@@ -329,24 +307,15 @@ export function findDuplicateUser(
   });
 }
 
-export function createNewUser(params: {
-  fullName: string;
-  phone: string;
-  email: string;
-  password: string;
-  creditLimit?: number;
-  accountStatus?: UserAccountStatus;
-  adminNote?: string;
-  initialLoans?: SimulatedLoan[];
-}): UserAccount {
+export function createNewUser(params) {
   return {
     id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     role: 'user',
     accountStatus: params.accountStatus ?? 'active',
-    fullName: params.fullName.trim(),
-    phone: params.phone.trim(),
-    email: params.email.trim().toLowerCase(),
-    password: params.password,
+    fullName: String(params.fullName || '').trim(),
+    phone: String(params.phone || '').trim(),
+    email: String(params.email || '').trim().toLowerCase(),
+    password: String(params.password || ''),
     creditLimit: params.creditLimit ?? 100000,
     adminNote: params.adminNote ?? '',
     createdAt: formatCurrentUkDate(),

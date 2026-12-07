@@ -1,6 +1,4 @@
-import { LoanCalculation, LoanRateOption } from '../types/loan';
-
-export function pluralizeDays(days: number): string {
+export function pluralizeDays(days) {
   const mod10 = days % 10;
   const mod100 = days % 100;
   if (mod10 === 1 && mod100 !== 11) return 'день';
@@ -8,13 +6,13 @@ export function pluralizeDays(days: number): string {
   return 'днів';
 }
 
-export function formatCurrency(value: number): string {
+export function formatCurrency(value) {
   return `${new Intl.NumberFormat('uk-UA', {
     maximumFractionDigits: 0,
   }).format(Math.round(value))} ₴`;
 }
 
-export function formatReturnDate(daysFromToday: number, baseDate: Date = new Date()): { date: Date; formatted: string } {
+export function formatReturnDate(daysFromToday, baseDate = new Date()) {
   const target = new Date(baseDate);
   target.setDate(target.getDate() + daysFromToday);
   const formatted = new Intl.DateTimeFormat('uk-UA', {
@@ -25,11 +23,7 @@ export function formatReturnDate(daysFromToday: number, baseDate: Date = new Dat
   return { date: target, formatted };
 }
 
-export function calculateLoan(
-  amount: number,
-  termDays: number,
-  dailyRatePercent: LoanRateOption
-): LoanCalculation {
+export function calculateLoan(amount, termDays, dailyRatePercent) {
   const interestAmount = Math.round(amount * (dailyRatePercent / 100) * termDays);
   const totalRepayment = amount + interestAmount;
   const { date, formatted } = formatReturnDate(termDays);
@@ -45,8 +39,8 @@ export function calculateLoan(
   };
 }
 
-export function formatPhoneMask(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
+export function formatPhoneMask(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
   if (!digits) return '';
   let normalized = digits;
   if (normalized.startsWith('0')) {
@@ -70,35 +64,35 @@ export function formatPhoneMask(raw: string): string {
   return res;
 }
 
-export function normalizePhoneDigits(phone: string): string {
-  return phone.replace(/\D/g, '');
+export function normalizePhoneDigits(phone) {
+  return String(phone || '').replace(/\D/g, '');
 }
 
-export function isValidPhone(phone: string): boolean {
+export function isValidPhone(phone) {
   return normalizePhoneDigits(phone).length === 12;
 }
 
-export function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+export function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
 }
 
-export function formatPassportMask(raw: string): string {
-  return raw.replace(/\D/g, '').slice(0, 9);
+export function formatPassportMask(raw) {
+  return String(raw || '').replace(/\D/g, '').slice(0, 9);
 }
 
-export function formatCardNumberMask(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 16);
+export function formatCardNumberMask(raw) {
+  const digits = String(raw || '').replace(/\D/g, '').slice(0, 16);
   return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
-export function formatExpiryMask(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
+export function formatExpiryMask(raw) {
+  const digits = String(raw || '').replace(/\D/g, '').slice(0, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
 
-export function detectCardBrand(cardNumber: string): string {
-  const digits = cardNumber.replace(/\D/g, '');
+export function detectCardBrand(cardNumber) {
+  const digits = String(cardNumber || '').replace(/\D/g, '');
   if (digits.startsWith('4')) return 'Visa';
   if (digits.startsWith('5')) return 'Mastercard';
   if (digits.startsWith('9')) return 'Простір';

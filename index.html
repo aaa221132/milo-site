@@ -1,49 +1,391 @@
 <!doctype html>
-<html lang="uk" class="scroll-smooth">
+<html lang="uk">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>milo. — Прозорі онлайн-позики (Навчальний прототип)</title>
-    <meta name="description" content="Навчальний UI/UX-прототип сервісу онлайн-позик українською мовою за макетом Figma з інтерактивним калькулятором та кабінетом." />
+    <meta
+      name="description"
+      content="Навчальний UI/UX-прототип сервісу онлайн-позик українською мовою за макетом Figma з інтерактивним калькулятором та кабінетом."
+    />
     <meta property="og:title" content="milo. — Прозорі онлайн-позики (Навчальний прототип)" />
-    <meta property="og:description" content="Навчальний UI/UX-прототип сервісу онлайн-позик українською мовою за макетом Figma з інтерактивним калькулятором та кабінетом." />
+    <meta
+      property="og:description"
+      content="Навчальний UI/UX-прототип сервісу онлайн-позик українською мовою за макетом Figma з інтерактивним калькулятором та кабінетом."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
   </head>
-  <body class="bg-white text-[#0F172A] antialiased selection:bg-[#00B67A]/15 selection:text-[#0F172A]">
-    <div id="root"></div>
-    <div
-      id="vite-fallback"
-      hidden
-      style="max-width:560px;margin:64px auto;padding:28px;border:1px solid #e2e8f0;border-radius:16px;font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.55"
-    >
-      <h1 style="margin:0 0 10px;font-size:20px;font-weight:700">milo. — Потрібна збірка Vite</h1>
-      <p style="margin:0 0 12px;font-size:14px;color:#475569">
-        Схоже, ви відкрили вихідний код напряму через статичний сервер (наприклад, Live Server), без компіляції TypeScript/React.
-      </p>
-      <p style="margin:0 0 8px;font-size:14px;font-weight:600">Як запустити правильно:</p>
-      <ol style="margin:0 0 12px;padding-left:20px;font-size:14px;color:#334155">
-        <li>У терміналі виконайте <code>npm install</code> та <code>npm run dev</code> (сервер розробки на порту 3000).</li>
-        <li>Або виконайте <code>npm run build</code> і завантажте на хостинг папку <code>dist/</code> (або відкрийте <code>dist/index.html</code>).</li>
-      </ol>
+  <body>
+    <div id="top" class="app-shell">
+      <!-- Header -->
+      <header class="site-header">
+        <div class="container header-inner">
+          <a href="#top" class="brand-mark">milo.</a>
+
+          <nav aria-label="Основна навігація" class="header-nav">
+            <a href="#how-it-works" class="header-nav-link">Як це працює</a>
+            <button type="button" id="nav-rates-btn" class="header-nav-link">Умови та ставки</button>
+            <a href="#faq" class="header-nav-link">Часті питання</a>
+            <a href="./profiles.html" class="header-nav-link">Профілі</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-slot" class="header-actions"></div>
+            <button
+              type="button"
+              id="mobile-menu-toggle"
+              aria-expanded="false"
+              aria-label="Відкрити меню"
+              class="mobile-menu-btn"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <nav id="mobile-drawer" aria-label="Мобільна навігація" class="mobile-drawer hidden">
+          <a href="#how-it-works" class="mobile-drawer-link">Як це працює</a>
+          <button type="button" id="mobile-rates-btn" class="mobile-drawer-link">Умови та ставки</button>
+          <a href="#faq" class="mobile-drawer-link">Часті питання</a>
+          <a href="./profiles.html" class="mobile-drawer-link">Профілі та кабінет</a>
+          <button type="button" id="mobile-register-btn" class="btn btn-primary btn-md" style="margin-top:4px;min-height:44px">
+            Реєстрація акаунта
+          </button>
+        </nav>
+      </header>
+
+      <main class="app-main">
+        <!-- Hero & Interactive Calculator -->
+        <section id="calculator" class="hero-section">
+          <div class="container">
+            <div class="hero-grid">
+              <!-- Left Column -->
+              <div class="hero-col-left">
+                <h1 class="hero-title">
+                  Життя триває.<br />
+                  Рухайтесь далі.<br />
+                  <span class="text-accent">Ми підтримаємо.</span>
+                </h1>
+
+                <p class="hero-lead">
+                  Позика на картку для важливих цілей. Отримайте від 1 000 до 100 000 ₴ на термін до 90 днів з гнучкою ставкою від 0.1% на день.
+                </p>
+
+                <div class="hero-trust-row">
+                  <div class="trust-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00A36C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Рішення за 5 хв</span>
+                  </div>
+                  <div class="trust-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00A36C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Ставка від 0.1% на день</span>
+                  </div>
+                </div>
+
+                <div class="privacy-note">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Ваші дані залишаються приватними. Завжди.</span>
+                </div>
+
+                <!-- Dynamic Account Status Box -->
+                <div id="hero-account-box" class="account-entry-card"></div>
+              </div>
+
+              <!-- Right Column: Loan Calculator Card -->
+              <div class="hero-col-right">
+                <div class="calculator-card">
+                  <div class="calc-header">
+                    <h2 class="calc-title">Ваша позика. Ваші умови.</h2>
+                    <span style="font-size:12px;font-weight:600;color:#00A36C;white-space:nowrap">
+                      До 100 000 ₴ · 90 дн.
+                    </span>
+                  </div>
+
+                  <!-- Slider 1: Amount -->
+                  <div class="calc-group">
+                    <div class="calc-label-row">
+                      <label for="loan-amount-slider" class="calc-label">Скільки вам потрібно?</label>
+                      <span id="calc-amount-display" class="calc-value tabular-nums">20 000 ₴</span>
+                    </div>
+
+                    <input
+                      id="loan-amount-slider"
+                      type="range"
+                      min="1000"
+                      max="100000"
+                      step="1000"
+                      value="20000"
+                      class="fintech-slider"
+                      aria-label="Сума позики у гривнях"
+                    />
+
+                    <div class="calc-bounds tabular-nums">
+                      <span>1 000 ₴</span>
+                      <span>50 000 ₴</span>
+                      <span>100 000 ₴</span>
+                    </div>
+
+                    <div id="amount-presets" class="preset-grid">
+                      <button type="button" data-amount="5000" class="preset-btn tabular-nums">5 000 ₴</button>
+                      <button type="button" data-amount="25000" class="preset-btn tabular-nums">25 000 ₴</button>
+                      <button type="button" data-amount="50000" class="preset-btn tabular-nums">50 000 ₴</button>
+                      <button type="button" data-amount="100000" class="preset-btn tabular-nums">100 000 ₴</button>
+                    </div>
+                  </div>
+
+                  <!-- Slider 2: Term -->
+                  <div class="calc-group">
+                    <div class="calc-label-row">
+                      <label for="loan-term-slider" class="calc-label">На який термін?</label>
+                      <div class="tabular-nums" style="display:flex;align-items:baseline;gap:6px">
+                        <span id="calc-term-display" class="calc-value">14</span>
+                        <span id="calc-term-unit" style="font-size:13px;color:#64748B">днів</span>
+                      </div>
+                    </div>
+
+                    <input
+                      id="loan-term-slider"
+                      type="range"
+                      min="5"
+                      max="90"
+                      step="1"
+                      value="14"
+                      class="fintech-slider"
+                      aria-label="Термін позики у днях"
+                    />
+
+                    <div class="calc-bounds tabular-nums">
+                      <span>5 днів</span>
+                      <span>45 днів</span>
+                      <span>90 днів</span>
+                    </div>
+                  </div>
+
+                  <!-- Interest Rate Selector -->
+                  <div class="calc-group" style="margin-bottom:24px">
+                    <div class="row-between" style="margin-bottom:8px">
+                      <span class="calc-label">Денна відсоткова ставка</span>
+                      <span id="calc-rate-selected" style="font-size:12px;font-weight:600;color:#00A36C" class="tabular-nums">
+                        Обрано: 0.1% / день
+                      </span>
+                    </div>
+
+                    <div id="rate-selector" class="rate-segment-grid">
+                      <button type="button" data-rate="0.1" class="rate-btn is-active tabular-nums">
+                        <span>0.1%</span>
+                        <span class="rate-hint">мін.</span>
+                      </button>
+                      <button type="button" data-rate="1" class="rate-btn tabular-nums">
+                        <span>1%</span>
+                      </button>
+                      <button type="button" data-rate="1.5" class="rate-btn tabular-nums">
+                        <span>1.5%</span>
+                      </button>
+                      <button type="button" data-rate="2" class="rate-btn tabular-nums">
+                        <span>2%</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Summary Box -->
+                  <div class="summary-box">
+                    <div class="summary-row">
+                      <span style="color:#64748B">Ви берете</span>
+                      <span id="summary-amount" class="tabular-nums" style="font-weight:600;color:#0F172A">20 000 ₴</span>
+                    </div>
+                    <div class="summary-row">
+                      <span id="summary-rate-label" style="color:#64748B">Відсотки (0.1% / день)</span>
+                      <span id="summary-interest" class="tabular-nums" style="font-weight:600;color:#00A36C">280 ₴</span>
+                    </div>
+                    <div class="summary-row">
+                      <span style="color:#64748B">Дата повернення</span>
+                      <span id="summary-return-date" class="tabular-nums" style="font-weight:500;color:#334155"></span>
+                    </div>
+                    <div class="summary-total-row">
+                      <span style="font-size:14px;font-weight:700;color:#0F172A">Разом до повернення</span>
+                      <span id="summary-total" class="font-display tabular-nums" style="font-size:20px;font-weight:800;color:#0F172A">20 280 ₴</span>
+                    </div>
+                  </div>
+
+                  <p id="calc-limit-warning" class="hidden" style="font-size:12px;font-weight:600;color:#B45309;margin-bottom:12px;text-align:center"></p>
+                  <p id="calc-blocked-warning" class="hidden" style="font-size:12px;font-weight:600;color:#DC2626;margin-bottom:12px;text-align:center">
+                    Оформлення нових позик тимчасово обмежено адміністратором.
+                  </p>
+
+                  <button type="button" id="apply-cta-btn" class="btn btn-primary btn-xl btn-full">
+                    <span id="apply-cta-label">Отримати позику</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </button>
+
+                  <p class="calc-footnote">
+                    Мінімальна ставка 0.1% на день для першої або пільгової позики.<br />
+                    Жодних зобов&apos;язань до підтвердження пропозиції.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="section-white">
+          <div class="container">
+            <div class="section-header-split">
+              <div>
+                <p class="kicker">Простий підхід</p>
+                <h2 class="section-heading">Менше паперів. Більше життя.</h2>
+              </div>
+              <p style="font-size:14px;color:#64748B">Три прості кроки. На одну турботу менше.</p>
+            </div>
+
+            <div class="steps-grid">
+              <div class="step-card">
+                <div class="step-card-top">
+                  <div class="step-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                  </div>
+                  <span class="font-mono tabular-nums" style="font-size:12px;font-weight:500;color:#94A3B8">01</span>
+                </div>
+                <h3 class="font-display" style="font-size:18px;font-weight:700;color:#0F172A;margin-bottom:8px">
+                  Налаштуйте під себе
+                </h3>
+                <p style="font-size:14px;color:#475569;line-height:1.6">
+                  Оберіть зручну суму та дату повернення відповідно до вашого бюджету.
+                </p>
+              </div>
+
+              <div class="step-card">
+                <div class="step-card-top">
+                  <div class="step-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                  </div>
+                  <span class="font-mono tabular-nums" style="font-size:12px;font-weight:500;color:#94A3B8">02</span>
+                </div>
+                <h3 class="font-display" style="font-size:18px;font-weight:700;color:#0F172A;margin-bottom:8px">
+                  Швидка й чесна перевірка
+                </h3>
+                <p style="font-size:14px;color:#475569;line-height:1.6">
+                  Подайте заявку онлайн із паспортом та даними картки. Рішення орієнтовно за 5 хвилин.
+                </p>
+              </div>
+
+              <div class="step-card">
+                <div class="step-card-top">
+                  <div class="step-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                      <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                  </div>
+                  <span class="font-mono tabular-nums" style="font-size:12px;font-weight:500;color:#94A3B8">03</span>
+                </div>
+                <h3 class="font-display" style="font-size:18px;font-weight:700;color:#0F172A;margin-bottom:8px">
+                  Повертайтесь до справ
+                </h3>
+                <p style="font-size:14px;color:#475569;line-height:1.6">
+                  Підтвердіть умови, і ми перекажемо кошти безпосередньо на ваш банківський рахунок.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="section-surface">
+          <div class="container">
+            <div class="faq-grid">
+              <div class="faq-col-left">
+                <p class="kicker">Корисно знати</p>
+                <h2 class="section-heading">Трохи ясності допомагає впевненості.</h2>
+                <p style="font-size:14px;color:#475569;margin-top:12px;line-height:1.6">
+                  Чесні відповіді без дрібного шрифту. Залишилися запитання? Ми готові допомогти.
+                </p>
+                <button type="button" id="faq-contact-btn" class="link-emerald" style="margin-top:20px;font-size:14px">
+                  <span>Зв&apos;язатися з командою</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="faq-col-right">
+                <div id="faq-list" class="faq-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="container">
+          <div class="footer-top">
+            <div>
+              <div class="font-display" style="font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:-0.02em">
+                milo.
+              </div>
+              <p style="font-size:12px;color:#94A3B8;margin-top:4px">Трохи допомоги. Ясніше майбутнє.</p>
+            </div>
+
+            <div class="footer-links">
+              <a href="./profiles.html" class="footer-link">Профілі та кабінет</a>
+              <button type="button" data-legal="terms" class="footer-link">Умови користування</button>
+              <button type="button" data-legal="privacy" class="footer-link">Політика конфіденційності</button>
+              <button type="button" data-legal="contact" class="footer-link">Контакти</button>
+            </div>
+          </div>
+
+          <div class="footer-middle">
+            <p style="color:#E2E8F0;font-weight:600">Позичайте розумно. Обмірковуйте рішення.</p>
+            <p style="color:#94A3B8;max-width:56rem">
+              Позичайте лише ту суму, яку зможете комфортно повернути. Прострочені платежі можуть призвести до додаткових нарахувань та вплинути на кредитну історію. Якщо ви відчуваєте фінансові труднощі, зверніться до незалежного консультанта.
+            </p>
+            <p style="color:#64748B;max-width:56rem">
+              Показовий приклад: позика 10 000 ₴ на 14 днів під мінімальну ставку 0.1% на день — відсотки 140 ₴, разом до повернення 10 140 ₴. Доступні суми від 1 000 до 100 000 ₴ на термін до 90 днів зі ставками 0.1%, 1%, 1.5% або 2% на день. Цей інтерфейс є студентським навчальним UI/UX-прототипом.
+            </p>
+          </div>
+
+          <div class="footer-bottom">
+            <span>© <span id="footer-year">2026</span> milo. Навчальний концепт-сервіс; не є кредитною офертою.</span>
+            <span>Українська · UAH ₴</span>
+          </div>
+        </div>
+      </footer>
     </div>
-    <noscript>
-      <div style="max-width:560px;margin:48px auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;font-family:system-ui,sans-serif">
-        Для роботи застосунку <strong>milo.</strong> увімкніть JavaScript у браузері.
-      </div>
-    </noscript>
-    <script>
-      window.setTimeout(function () {
-        var root = document.getElementById('root');
-        var fallback = document.getElementById('vite-fallback');
-        if (root && fallback && root.childElementCount === 0) {
-          fallback.hidden = false;
-        }
-      }, 1500);
-    </script>
-    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Modal / Drawer Root -->
+    <div id="modal-root"></div>
+
+    <script type="module" src="./js/app.js"></script>
   </body>
 </html>
