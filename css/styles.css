@@ -18,6 +18,7 @@
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -28,6 +29,18 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: pageLeave 180ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: pageEnter 240ms var(--ease-out-expo) both;
 }
 
 body {
@@ -41,6 +54,17 @@ body {
 
 body.page-profiles {
   background-color: var(--color-surface);
+}
+
+.app-shell {
+  animation: pageEnter 260ms var(--ease-out-expo) both;
+  transition: opacity 160ms ease, transform 180ms var(--ease-out-expo);
+}
+
+body.is-page-leaving .app-shell {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
 }
 
 h1,
@@ -81,6 +105,12 @@ select {
 
 @media (max-width: 639px) {
   .hide-below-sm {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .hide-below-md {
     display: none !important;
   }
 }
@@ -181,6 +211,7 @@ select {
 }
 
 .header-nav-link {
+  position: relative;
   font-size: 14px;
   font-weight: 500;
   color: var(--color-slate-600);
@@ -190,11 +221,28 @@ select {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 160ms ease;
+}
+
+.header-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: var(--color-emerald);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-out-expo);
 }
 
 .header-nav-link:hover {
   color: var(--color-navy);
+}
+
+.header-nav-link:hover::after {
+  transform: scaleX(1);
 }
 
 .header-actions {
@@ -228,6 +276,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  animation: fadeSlideUp 200ms var(--ease-out-expo) both;
 }
 
 .mobile-drawer-link {
@@ -272,9 +321,26 @@ select {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out-expo),
+    box-shadow 180ms ease;
   border: 1px solid transparent;
   text-decoration: none;
+}
+
+.btn svg {
+  transition: transform 180ms var(--ease-out-expo);
+}
+
+.btn:hover .icon-shift-right {
+  transform: translateX(3px);
+}
+
+.btn:hover .icon-shift-left {
+  transform: translateX(-3px);
 }
 
 .btn:focus-visible {
@@ -324,10 +390,15 @@ select {
 
 .btn-primary:hover {
   background-color: var(--color-emerald-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(0, 182, 122, 0.55);
 }
 
-.btn-primary:active {
-  transform: scale(0.99);
+.btn-primary:active,
+.btn-navy:active,
+.btn-outline:active,
+.btn-soft:active {
+  transform: scale(0.985);
 }
 
 .btn-navy {
@@ -337,6 +408,8 @@ select {
 
 .btn-navy:hover {
   background-color: var(--color-slate-800);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.35);
 }
 
 .btn-outline {
@@ -492,6 +565,7 @@ select {
   font-size: clamp(2.4rem, 4.4vw, 3.65rem);
   text-wrap: balance;
   margin-bottom: 24px;
+  animation: fadeSlideUp 420ms var(--ease-out-expo) both;
 }
 
 .text-accent {
@@ -504,6 +578,7 @@ select {
   color: var(--color-slate-600);
   max-width: 28rem;
   margin-bottom: 28px;
+  animation: fadeSlideUp 440ms var(--ease-out-expo) 60ms both;
 }
 
 @media (min-width: 640px) {
@@ -521,6 +596,7 @@ select {
   font-weight: 600;
   color: var(--color-navy);
   margin-bottom: 16px;
+  animation: fadeSlideUp 440ms var(--ease-out-expo) 110ms both;
 }
 
 .trust-item {
@@ -536,6 +612,7 @@ select {
   font-size: 12px;
   color: var(--color-slate-500);
   margin-bottom: 32px;
+  animation: fadeSlideUp 440ms var(--ease-out-expo) 150ms both;
 }
 
 .account-entry-card {
@@ -544,6 +621,13 @@ select {
   border-radius: 16px;
   padding: 18px 20px;
   max-width: 28rem;
+  animation: fadeSlideUp 460ms var(--ease-out-expo) 190ms both;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.account-entry-card:hover {
+  border-color: var(--color-slate-200);
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.12);
 }
 
 .calculator-card {
@@ -552,6 +636,7 @@ select {
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 12px 40px -12px rgba(15, 23, 42, 0.08);
+  animation: cardReveal 500ms var(--ease-out-expo) 90ms both;
 }
 
 @media (min-width: 640px) {
@@ -638,7 +723,11 @@ select {
   color: var(--color-slate-700);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 140ms var(--ease-out-expo);
 }
 
 @media (min-width: 640px) {
@@ -649,6 +738,11 @@ select {
 
 .preset-btn:hover {
   border-color: var(--color-slate-300);
+  transform: translateY(-1px);
+}
+
+.preset-btn:active {
+  transform: scale(0.97);
 }
 
 .preset-btn.is-active {
@@ -681,18 +775,27 @@ select {
   align-items: center;
   justify-content: center;
   line-height: 1.2;
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 140ms var(--ease-out-expo);
 }
 
 .rate-btn:hover {
   color: var(--color-navy);
 }
 
+.rate-btn:active {
+  transform: scale(0.97);
+}
+
 .rate-btn.is-active {
   background-color: var(--color-white);
   color: var(--color-navy);
   border-color: var(--color-slate-200);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .rate-hint {
@@ -863,6 +966,16 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   border: 1px solid var(--color-slate-100);
   border-radius: 16px;
   padding: 28px;
+  transition:
+    transform 220ms var(--ease-out-expo),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-slate-200);
+  box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.12);
 }
 
 .step-card-top {
@@ -882,6 +995,11 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 220ms var(--ease-out-expo);
+}
+
+.step-card:hover .step-icon-box {
+  transform: scale(1.08);
 }
 
 /* FAQ Accordion */
@@ -928,11 +1046,45 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   font-size: 15px;
   font-weight: 700;
   color: var(--color-navy);
-  transition: color 150ms ease;
+  transition: color 160ms ease;
 }
 
 .faq-trigger:hover {
   color: var(--color-emerald-dark);
+}
+
+.faq-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-slate-500);
+  transition: transform 240ms var(--ease-out-expo), color 160ms ease;
+}
+
+.faq-item.is-open .faq-icon-wrap {
+  transform: rotate(45deg);
+  color: var(--color-emerald-dark);
+}
+
+.faq-answer-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    grid-template-rows 260ms var(--ease-out-expo),
+    opacity 220ms ease,
+    transform 240ms var(--ease-out-expo);
+}
+
+.faq-item.is-open .faq-answer-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.faq-answer-inner {
+  overflow: hidden;
 }
 
 .faq-answer {
@@ -1027,6 +1179,7 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   background-color: rgba(15, 23, 42, 0.72);
   backdrop-filter: blur(4px);
   overflow-y: auto;
+  animation: backdropFadeIn 180ms ease both;
 }
 
 .drawer-backdrop {
@@ -1037,6 +1190,13 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   justify-content: flex-end;
   background-color: rgba(15, 23, 42, 0.75);
   backdrop-filter: blur(4px);
+  animation: backdropFadeIn 200ms ease both;
+}
+
+.modal-backdrop.is-closing,
+.drawer-backdrop.is-closing {
+  animation: backdropFadeOut 170ms ease forwards;
+  pointer-events: none;
 }
 
 .modal-card {
@@ -1048,6 +1208,11 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   margin: auto;
+  animation: modalPopIn 240ms var(--ease-out-expo) both;
+}
+
+.modal-backdrop.is-closing .modal-card {
+  animation: modalPopOut 170ms ease forwards;
 }
 
 .modal-card-sm {
@@ -1078,12 +1243,45 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   flex-direction: column;
   justify-content: space-between;
   padding: 24px;
+  animation: drawerSlideIn 280ms var(--ease-out-expo) both;
+}
+
+.drawer-backdrop.is-closing .drawer-panel {
+  animation: drawerSlideOut 180ms ease forwards;
 }
 
 @media (min-width: 640px) {
   .drawer-panel {
     padding: 32px;
   }
+}
+
+.drawer-step-content {
+  animation: fadeSlideUp 240ms var(--ease-out-expo) both;
+}
+
+.approval-badge-pop {
+  animation: checkSpringIn 440ms var(--ease-out-expo) both;
+}
+
+.checking-progress-track {
+  width: 100%;
+  max-width: 240px;
+  height: 4px;
+  margin: 4px auto 0;
+  border-radius: 9999px;
+  background-color: var(--color-slate-100);
+  overflow: hidden;
+  position: relative;
+}
+
+.checking-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  border-radius: 9999px;
+  background-color: var(--color-emerald);
+  animation: progressSweep 1.15s ease-in-out infinite;
 }
 
 /* Forms */
@@ -1539,14 +1737,195 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
   overflow-y: auto;
 }
 
+/* Animations & Scroll Reveals */
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageLeave {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdropFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalPopOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes checkSpringIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes progressSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes valuePulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .spin {
   animation: spin 1s linear infinite;
+}
+
+.anim-fade-up {
+  animation: fadeSlideUp 240ms var(--ease-out-expo) both;
+}
+
+.value-pulse {
+  display: inline-block;
+  animation: valuePulse 220ms var(--ease-out-expo);
+}
+
+.kpi-cell {
+  animation: fadeSlideUp 320ms var(--ease-out-expo) both;
+}
+
+.kpi-cell:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.kpi-cell:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.kpi-cell:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+html.has-motion .reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 460ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 460ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+html.has-motion .reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1557,5 +1936,10 @@ input[type='range'].fintech-slider::-moz-range-thumb:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  html.has-motion .reveal-item {
+    opacity: 1;
+    transform: none;
   }
 }

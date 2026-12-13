@@ -184,3 +184,77 @@ export function clearEl(node) {
     node.removeChild(node.firstChild);
   }
 }
+
+export function pulseElement(node) {
+  if (!node) return;
+  node.classList.remove('value-pulse');
+  void node.offsetWidth;
+  node.classList.add('value-pulse');
+}
+
+export function setupScrollReveals() {
+  if (typeof window === 'undefined') return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('.reveal-item');
+  if (reduced || !('IntersectionObserver' in window)) {
+    targets.forEach((elNode) => elNode.classList.add('is-visible'));
+    return;
+  }
+
+  document.documentElement.classList.add('has-motion');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+  );
+
+  targets.forEach((elNode) => observer.observe(elNode));
+}
+
+export function setupPageTransitions() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-page-leaving');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    const anchor = e.target.closest?.('a[href]');
+    if (!anchor) return;
+    if (anchor.target && anchor.target !== '_self') return;
+    if (anchor.hasAttribute('download')) return;
+
+    const rawHref = anchor.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+      return;
+    }
+
+    let url;
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch {
+      return;
+    }
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) {
+      return;
+    }
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    e.preventDefault();
+    document.body.classList.add('is-page-leaving');
+    window.setTimeout(() => {
+      window.location.href = url.href;
+    }, 160);
+  });
+}

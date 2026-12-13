@@ -1,4 +1,4 @@
-import { clearEl, el, icon } from './dom.js';
+import { clearEl, el, icon, setupPageTransitions } from './dom.js';
 import {
   calculateLoan,
   formatCurrency,
@@ -138,8 +138,8 @@ function renderHeader() {
   if (user) {
     actions.appendChild(
       el('span', {
-        className: 'row-wrap',
-        style: { fontSize: '12px', fontWeight: '500', color: '#475569', display: window.innerWidth >= 768 ? 'inline-flex' : 'none' },
+        className: 'row-wrap hide-below-md',
+        style: { fontSize: '12px', fontWeight: '500', color: '#475569' },
       }, [
         icon(user.role === 'admin' ? 'shield' : 'user', 14, '', { color: '#00A36C' }),
         el('span', { style: { maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: user.fullName }),
@@ -149,7 +149,7 @@ function renderHeader() {
 
   actions.appendChild(
     el('a', { href: './index.html', className: 'btn btn-outline btn-md' }, [
-      icon('arrowLeft', 16),
+      icon('arrowLeft', 16, 'icon-shift-left'),
       el('span', { text: 'Калькулятор позик' }),
     ])
   );
@@ -539,6 +539,7 @@ function renderGuestView(container) {
     ]),
   ]);
 
+  if (tabBody) tabBody.classList.add('anim-fade-up');
   container.appendChild(el('div', { className: 'guest-grid' }, [leftCol, rightCol]));
 }
 
@@ -1717,6 +1718,7 @@ function renderAdminConsole(container, currentUser) {
     ]);
   }
 
+  if (mainViewport) mainViewport.classList.add('anim-fade-up');
   container.appendChild(
     el('div', { className: 'stack-lg' }, [
       kpiStrip,
@@ -1958,6 +1960,7 @@ function renderUserCabinet(container, user) {
     ]);
   }
 
+  if (mainContent) mainContent.classList.add('anim-fade-up');
   container.appendChild(
     el('div', { className: 'workspace-grid' }, [
       sidebar,
@@ -1984,6 +1987,5 @@ window.addEventListener('storage', () => {
   renderAll();
 });
 
-window.addEventListener('resize', renderHeader);
-
+setupPageTransitions();
 renderAll();

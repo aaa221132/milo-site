@@ -1,4 +1,4 @@
-import { clearEl, el, icon } from './dom.js';
+import { clearEl, el, icon, pulseElement, setupPageTransitions, setupScrollReveals } from './dom.js';
 import {
   calculateLoan,
   detectCardBrand,
@@ -93,6 +93,8 @@ const state = {
   loginError: '',
   regError: '',
 };
+
+let modalCloseTimer = null;
 
 function getCurrentUser() {
   return state.users.find((u) => u.id === state.activeUserId) ?? null;
@@ -312,14 +314,29 @@ function renderCalculator() {
 }
 
 // --- Render FAQ ---
+function syncFaqStates(list) {
+  FAQ_ITEMS.forEach((item) => {
+    const isOpen = state.openFaqId === item.id;
+    const itemWrap = list.querySelector(`[data-faq-id="${item.id}"]`);
+    const btn = list.querySelector(`#${item.id}-button`);
+    if (itemWrap) itemWrap.classList.toggle('is-open', isOpen);
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+}
+
 function renderFaq() {
   const list = document.getElementById('faq-list');
   if (!list) return;
-  clearEl(list);
 
+  if (list.childElementCount === FAQ_ITEMS.length) {
+    syncFaqStates(list);
+    return;
+  }
+
+  clearEl(list);
   FAQ_ITEMS.forEach((item) => {
     const isOpen = state.openFaqId === item.id;
-    const itemWrap = el('div', { className: 'faq-item' }, [
+    const itemWrap = el('div', { className: `faq-item ${isOpen ? 'is-open' : ''}`, 'data-faq-id': item.id }, [
       el('button', {
         id: `${item.id}-button`,
         type: 'button',
@@ -328,35 +345,58 @@ function renderFaq() {
         'aria-controls': `${item.id}-panel`,
         onClick: () => {
           state.openFaqId = state.openFaqId === item.id ? null : item.id;
-          renderFaq();
+          syncFaqStates(list);
         },
       }, [
         el('span', { text: item.question }),
-        icon(isOpen ? 'minus' : 'plus', 16, '', { color: '#64748B' }),
+        el('span', { className: 'faq-icon-wrap' }, [icon('plus', 16)]),
       ]),
-      isOpen
-        ? el('div', {
-            id: `${item.id}-panel`,
-            role: 'region',
-            'aria-labelledby': `${item.id}-button`,
-            className: 'faq-answer',
-            text: item.answer,
-          })
-        : null,
+      el('div', {
+        id: `${item.id}-panel`,
+        role: 'region',
+        'aria-labelledby': `${item.id}-button`,
+        className: 'faq-answer-collapse',
+      }, [
+        el('div', { className: 'faq-answer-inner' }, [
+          el('div', { className: 'faq-answer', text: item.answer }),
+        ]),
+      ]),
     ]);
     list.appendChild(itemWrap);
   });
 }
 
 // --- Modals & Drawers ---
+function cancelPendingModalClose() {
+  if (modalCloseTimer) {
+    window.clearTimeout(modalCloseTimer);
+    modalCloseTimer = null;
+  }
+}
+
 function closeModal() {
   if (state.isChecking) return;
+  const root = document.getElementById('modal-root');
+  const backdrop = root?.firstElementChild;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
   state.modal = null;
   document.body.style.overflow = '';
-  renderModal();
+
+  if (backdrop && !reduced) {
+    cancelPendingModalClose();
+    backdrop.classList.add('is-closing');
+    modalCloseTimer = window.setTimeout(() => {
+      modalCloseTimer = null;
+      if (!state.modal && root) clearEl(root);
+    }, 180);
+  } else {
+    renderModal();
+  }
 }
 
 function openAccountModal(mode = 'login') {
+  cancelPendingModalClose();
   state.authTab = mode;
   state.loginError = '';
   state.regError = '';
@@ -366,6 +406,7 @@ function openAccountModal(mode = 'login') {
 }
 
 function openInfoModal(type) {
+  cancelPendingModalClose();
   state.infoType = type;
   state.modal = 'info';
   document.body.style.overflow = 'hidden';
@@ -373,6 +414,7 @@ function openInfoModal(type) {
 }
 
 function openApplicationModal() {
+  cancelPendingModalClose();
   const user = getCurrentUser();
   if (user && user.accountStatus === 'blocked') {
     openAccountModal('login');
@@ -851,6 +893,9 @@ function renderApplicationModal(root) {
         ]),
         el('h2', { id: 'drawer-title', className: 'font-display', style: { fontSize: '20px', fontWeight: '700' }, text: 'Імітація перевірки анкети' }),
         el('p', { style: { fontSize: '14px', color: '#475569' }, text: 'Моделюємо скорингову перевірку та додаємо договір до вашої історії...' }),
+        el('div', { className: 'checking-progress-track' }, [
+          el('div', { className: 'checking-progress-bar' }),
+        ]),
       ]);
     } else if (state.approvedLoan) {
       const loan = state.approvedLoan;
@@ -892,6 +937,7 @@ function renderApplicationModal(root) {
       content = el('div', { className: 'stack-lg' }, [
         el('div', { className: 'stack-xs' }, [
           el('div', {
+            className: 'approval-badge-pop',
             style: {
               width: '48px',
               height: '48px',
@@ -947,8 +993,18 @@ function renderApplicationModal(root) {
     }
   }
 
+  const stepWrapper = el('div', { className: 'drawer-step-content' }, [topBar, content]);
+  const existingInner = root.querySelector('.drawer-panel-inner');
+  if (existingInner && !root.firstElementChild?.classList.contains('is-closing')) {
+    clearEl(existingInner);
+    existingInner.appendChild(stepWrapper);
+    return;
+  }
+
+  clearEl(root);
   const drawer = el('div', {
     className: 'drawer-backdrop',
+    'data-modal': 'application',
     role: 'dialog',
     'aria-modal': 'true',
     'aria-labelledby': 'drawer-title',
@@ -957,7 +1013,7 @@ function renderApplicationModal(root) {
     },
   }, [
     el('div', { className: 'drawer-panel' }, [
-      el('div', {}, [topBar, content]),
+      el('div', { className: 'drawer-panel-inner' }, [stepWrapper]),
       el('div', {
         style: { paddingTop: '20px', borderTop: '1px solid #F1F5F9', fontSize: '11px', color: '#94A3B8' },
         text: 'milo. · Навчальний фінансовий прототип',
@@ -1373,6 +1429,16 @@ function renderAccountModal(root) {
     ]);
   }
 
+  const existingCard = root.querySelector('.modal-card[data-modal="account"]');
+  if (existingCard && !root.firstElementChild?.classList.contains('is-closing')) {
+    body.classList.add('anim-fade-up');
+    clearEl(existingCard);
+    existingCard.appendChild(header);
+    existingCard.appendChild(body);
+    return;
+  }
+
+  clearEl(root);
   root.appendChild(
     el('div', {
       className: 'modal-backdrop',
@@ -1382,7 +1448,7 @@ function renderAccountModal(root) {
       onClick: (e) => {
         if (e.target === e.currentTarget) closeModal();
       },
-    }, [el('div', { className: 'modal-card' }, [header, body])])
+    }, [el('div', { className: 'modal-card', 'data-modal': 'account' }, [header, body])])
   );
 }
 
@@ -1455,6 +1521,7 @@ function renderInfoModal(root) {
     ]);
   }
 
+  clearEl(root);
   root.appendChild(
     el('div', {
       className: 'modal-backdrop',
@@ -1479,11 +1546,11 @@ function renderInfoModal(root) {
 function renderModal() {
   const root = document.getElementById('modal-root');
   if (!root) return;
-  clearEl(root);
 
   if (state.modal === 'application') renderApplicationModal(root);
   else if (state.modal === 'account') renderAccountModal(root);
   else if (state.modal === 'info') renderInfoModal(root);
+  else clearEl(root);
 }
 
 // --- Bootstrap ---
@@ -1506,6 +1573,8 @@ function init() {
     btn.addEventListener('click', () => {
       state.amount = Number(btn.getAttribute('data-amount'));
       renderCalculator();
+      pulseElement(document.getElementById('calc-amount-display'));
+      pulseElement(document.getElementById('summary-total'));
     });
   });
 
@@ -1513,6 +1582,8 @@ function init() {
     btn.addEventListener('click', () => {
       state.dailyRate = Number(btn.getAttribute('data-rate'));
       renderCalculator();
+      pulseElement(document.getElementById('summary-interest'));
+      pulseElement(document.getElementById('summary-total'));
     });
   });
 
@@ -1558,10 +1629,6 @@ function init() {
     if (e.key === 'Escape' && state.modal) closeModal();
   });
 
-  window.addEventListener('resize', () => {
-    renderHeaderAuth();
-  });
-
   window.addEventListener('storage', () => {
     state.users = loadUsers();
     state.activeUserId = loadActiveUserId();
@@ -1571,6 +1638,8 @@ function init() {
     if (state.modal) renderModal();
   });
 
+  setupScrollReveals();
+  setupPageTransitions();
   renderHeaderAuth();
   renderHeroAccountBox();
   renderCalculator();
